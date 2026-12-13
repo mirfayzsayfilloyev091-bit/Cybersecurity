@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PassForge &amp; LeakCheck — Elite Credential Intelligence</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-elevated: #0d1424;
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --bg-glass: rgba(30, 41, 59, 0.55);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.07), transparent 45%),
+        var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-glow);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border: 1px solid var(--border-strong);
+      color: var(--accent-cyan);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-base);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      color: #06101d;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.28);
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-cyan {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-cyan);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-rose {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--accent-rose);
+      border-color: rgba(244, 63, 94, 0.38);
+    }
+
+    /* Input Controls */
+    .input-wrap {
+      position: relative;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .input-box {
+      position: relative;
+      flex: 1;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"] {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .mono-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      color: #05101c;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: var(--bg-glass);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--accent-rose);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.24);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Strength Meter */
+    .meter-track {
+      height: 10px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin: 12px 0 18px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.28s ease, background 0.28s ease;
+      border-radius: 999px;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .metrics-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .metric-box strong {
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Criteria Chips */
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .crit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .crit.ok {
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--accent-emerald);
+    }
+
+    /* LeakCheck Box */
+    .leak-box {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      font-size: 0.88rem;
+    }
+
+    .leak-box.pwned {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    .leak-box.safe {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .hash-preview {
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .hash-preview mark {
+      background: rgba(56, 189, 248, 0.25);
+      color: var(--accent-cyan);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    /* Generator Controls */
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .toggle-item input {
+      accent-color: var(--accent-cyan);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .gen-output {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .gen-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.98rem;
+      color: var(--accent-cyan);
+      word-break: break-all;
+    }
+
+    /* History Table */
+    .hidden {
+      display: none !important;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">PF</div>
+        <div>
+          <div class="brand-title">PassForge &amp; LeakCheck</div>
+          <div class="brand-sub">Single-File Credential Entropy Auditor &amp; k-Anonymity Breach Checker</div>
+        </div>
+      </div>
+      <nav class="nav-pills" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-view="studio" onclick="switchView('studio')">Security Studio</button>
+        <button class="nav-btn" data-view="audit" onclick="switchView('audit')">Audit Log (<span id="navCount">0</span>)</button>
+      </nav>
+    </header>
+
+    <!-- Live Summary Stats -->
+    <section class="stats-grid" aria-label="Summary Metrics">
+      <div class="stat-card">
+        <div class="stat-label">Total Audited</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-hint">Saved locally in browser</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Compromised Found</div>
+        <div class="stat-value" id="statBreached" style="color: var(--accent-rose);">0</div>
+        <div class="stat-hint">Matched in breach datasets</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average Entropy</div>
+        <div class="stat-value" id="statEntropy" style="color: var(--accent-cyan);">0.0 <small style="font-size:0.8rem">bits</small></div>
+        <div class="stat-hint">Information-theoretic strength</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Privacy Protocol</div>
+        <div class="stat-value" style="color: var(--accent-emerald); font-size: 1.1rem; padding-top: 4px;">k-Anonymity</div>
+        <div class="stat-hint">Only 5-char SHA-1 prefix sent</div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: STUDIO (Analyzer + Generator) -->
+    <main id="view-studio" class="main-grid">
+      <!-- Left: Real-time Analyzer & LeakCheck -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Password &amp; Breach Analyzer</h2>
+          <span id="verdictBadge" class="badge badge-cyan">Awaiting Input</span>
+        </div>
+
+        <div class="input-wrap">
+          <div class="input-box">
+            <input
+              type="password"
+              id="pwInput"
+              class="mono-input"
+              placeholder="Type or paste a password to inspect..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <button class="btn btn-ghost" type="button" onclick="toggleVisibility()">Show</button>
+          <button class="btn btn-primary" type="button" onclick="runLeakCheckAndSave()">LeakCheck</button>
+        </div>
+
+        <div class="meter-track">
+          <div id="meterFill" class="meter-fill"></div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <span>Entropy</span>
+            <strong id="outEntropy">0.00 bits</strong>
+          </div>
+          <div class="metric-box">
+            <span>Crack Time (10B/s)</span>
+            <strong id="outCrack">Instant</strong>
+          </div>
+          <div class="metric-box">
+            <span>Score</span>
+            <strong id="outScore">0 / 100</strong>
+          </div>
+        </div>
+
+        <div class="criteria-grid">
+          <div id="critLen" class="crit">• 12+ characters</div>
+          <div id="critUpper" class="crit">• Uppercase (A–Z)</div>
+          <div id="critLower" class="crit">• Lowercase (a–z)</div>
+          <div id="critDigit" class="crit">• Digits (0–9)</div>
+          <div id="critSymbol" class="crit" style="grid-column: span 2;">• Special symbols (!@#$%^&amp;*)</div>
+        </div>
+
+        <div id="leakBox" class="leak-box">
+          <div id="leakStatus">Click <strong>LeakCheck</strong> to verify against Have I Been Pwned using k-Anonymity.</div>
+          <div id="hashPreview" class="hash-preview">SHA-1: —</div>
+        </div>
+      </section>
+
+      <!-- Right: Cryptographic Generator -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Cryptographic Generator</h2>
+          <span class="badge badge-emerald">CSPRNG</span>
+        </div>
+
+        <div class="slider-row">
+          <label for="lenRange">Password Length</label>
+          <strong id="lenVal" style="color: var(--accent-cyan);">18 chars</strong>
+        </div>
+        <input id="lenRange" type="range" min="8" max="64" value="18" oninput="updateLengthLabel()" />
+
+        <div class="toggles">
+          <label class="toggle-item"><input type="checkbox" id="optUpper" checked /> Uppercase (A-Z)</label>
+          <label class="toggle-item"><input type="checkbox" id="optLower" checked /> Lowercase (a-z)</label>
+          <label class="toggle-item"><input type="checkbox" id="optDigits" checked /> Numbers (0-9)</label>
+          <label class="toggle-item"><input type="checkbox" id="optSymbols" checked /> Symbols (!@#...)</label>
+        </div>
+
+        <div class="gen-output">
+          <code id="genOutput" class="gen-code">Click Generate to forge a key</code>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="copyGenerated()">Copy</button>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-primary" style="flex: 1;" type="button" onclick="generatePassword()">Generate Key</button>
+          <button class="btn btn-ghost" type="button" onclick="useGeneratedInAnalyzer()">Test &amp; Check</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: AUDIT LOG -->
+    <section id="view-audit" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Local Audit Log</h2>
+        <span class="badge badge-cyan">Masked Storage Only</span>
+      </div>
+
+      <div class="toolbar">
+        <input
+          type="search"
+          id="searchLog"
+          placeholder="Filter by verdict or masked value..."
+          style="max-width: 320px;"
+          oninput="renderAuditLog()"
+        />
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-ghost btn-sm" type="button" onclick="exportAuditJson()">Export JSON</button>
+          <button class="btn btn-danger btn-sm" type="button" onclick="clearAuditLog()">Clear Log</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Masked</th>
+              <th>Length</th>
+              <th>Entropy</th>
+              <th>Breach Hits</th>
+              <th>Verdict</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "passforge_elite_audit_v1";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function switchView(viewName) {
+      document.getElementById("view-studio").classList.toggle("hidden", viewName !== "studio");
+      document.getElementById("view-audit").classList.toggle("hidden", viewName !== "audit");
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      if (viewName === "audit") renderAuditLog();
+    }
+
+    function toggleVisibility() {
+      const input = document.getElementById("pwInput");
+      const isPass = input.type === "password";
+      input.type = isPass ? "text" : "password";
+      event.currentTarget.textContent = isPass ? "Hide" : "Show";
+    }
+
+    function maskPassword(pw) {
+      if (!pw) return "—";
+      if (pw.length <= 2) return "*".repeat(pw.length);
+      return pw[0] + "*".repeat(Math.min(pw.length - 2, 10)) + pw[pw.length - 1];
+    }
+
+    function formatCrackTime(entropy) {
+      if (entropy <= 0) return "Instant";
+      const seconds = Math.pow(2, entropy) / 1e10;
+      if (seconds < 1) return "< 1 sec";
+      if (seconds < 60) return `${Math.floor(seconds)} sec`;
+      if (seconds < 3600) return `${Math.floor(seconds / 60)} min`;
+      if (seconds < 86400) return `${Math.floor(seconds / 3600)} hrs`;
+      if (seconds < 31536000) return `${Math.floor(seconds / 86400)} days`;
+      const years = seconds / 31536000;
+      if (years < 1e6) return `${Math.round(years).toLocaleString()} yrs`;
+      return "Centuries+";
+    }
+
+    function evaluatePassword(pw) {
+      const hasLen12 = pw.length >= 12;
+      const hasUpper = /[A-Z]/.test(pw);
+      const hasLower = /[a-z]/.test(pw);
+      const hasDigit = /[0-9]/.test(pw);
+      const hasSymbol = /[^A-Za-z0-9]/.test(pw);
+
+      let pool = 0;
+      if (hasLower) pool += 26;
+      if (hasUpper) pool += 26;
+      if (hasDigit) pool += 10;
+      if (hasSymbol) pool += 32;
+
+      const entropy = pw.length > 0 && pool > 0 ? Number((pw.length * Math.log2(pool)).toFixed(2)) : 0;
+
+      let score = 0;
+      if (pw.length >= 8) score += 20;
+      if (hasLen12) score += 20;
+      if (pw.length >= 16) score += 10;
+      if (hasLower) score += 10;
+      if (hasUpper) score += 15;
+      if (hasDigit) score += 10;
+      if (hasSymbol) score += 15;
+      score = Math.min(100, score);
+
+      let verdict = "Weak";
+      let badgeClass = "badge-rose";
+      let barColor = "linear-gradient(90deg, #f43f5e, #fb7185)";
+
+      if (score >= 80) {
+        verdict = "Elite Strong";
+        badgeClass = "badge-emerald";
+        barColor = "linear-gradient(90deg, #10b981, #38bdf8)";
+      } else if (score >= 50) {
+        verdict = "Moderate";
+        badgeClass = "badge-amber";
+        barColor = "linear-gradient(90deg, #f59e0b, #fbbf24)";
+      }
+
+      return { pw, length: pw.length, entropy, score, verdict, badgeClass, barColor, hasLen12, hasUpper, hasLower, hasDigit, hasSymbol };
+    }
+
+    function setCrit(id, ok, label) {
+      const el = document.getElementById(id);
+      el.classList.toggle("ok", ok);
+      el.textContent = `${ok ? "✓" : "•"} ${label}`;
+    }
+
+    function updateLiveAnalyzer() {
+      const pw = document.getElementById("pwInput").value;
+      const res = evaluatePassword(pw);
+
+      document.getElementById("outEntropy").textContent = `${res.entropy.toFixed(2)} bits`;
+      document.getElementById("outCrack").textContent = formatCrackTime(res.entropy);
+      document.getElementById("outScore").textContent = `${res.score} / 100`;
+
+      const fill = document.getElementById("meterFill");
+      fill.style.width = pw.length ? `${Math.max(6, res.score)}%` : "0%";
+      fill.style.background = res.barColor;
+
+      const badge = document.getElementById("verdictBadge");
+      badge.className = `badge ${pw.length ? res.badgeClass : "badge-cyan"}`;
+      badge.textContent = pw.length ? res.verdict : "Awaiting Input";
+
+      setCrit("critLen", res.hasLen12, "12+ characters");
+      setCrit("critUpper", res.hasUpper, "Uppercase (A–Z)");
+      setCrit("critLower", res.hasLower, "Lowercase (a–z)");
+      setCrit("critDigit", res.hasDigit, "Digits (0–9)");
+      setCrit("critSymbol", res.hasSymbol, "Special symbols (!@#$%^&*)");
+    }
+
+    async function sha1Hex(text) {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-1", enc);
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+        .toUpperCase();
+    }
+
+    function loadAudit() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAudit(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 200)));
+      refreshStats();
+    }
+
+    function refreshStats() {
+      const list = loadAudit();
+      const total = list.length;
+      const breached = list.filter((x) => x.breachCount > 0).length;
+      const avgEntropy = total
+        ? (list.reduce((acc, x) => acc + (x.entropy || 0), 0) / total).toFixed(1)
+        : "0.0";
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("navCount").textContent = total;
+      document.getElementById("statBreached").textContent = breached;
+      document.getElementById("statEntropy").innerHTML = `${avgEntropy} <small style="font-size:0.8rem">bits</small>`;
+    }
+
+    async function runLeakCheckAndSave() {
+      const pw = document.getElementById("pwInput").value;
+      if (!pw) {
+        showToast("Enter a password first.");
+        return;
+      }
+
+      const analysis = evaluatePassword(pw);
+      const hash = await sha1Hex(pw);
+      const prefix = hash.slice(0, 5);
+      const suffix = hash.slice(5);
+
+      document.getElementById("hashPreview").innerHTML = `SHA-1: <mark>${prefix}</mark>${suffix}`;
+      const leakBox = document.getElementById("leakBox");
+      const leakStatus = document.getElementById("leakStatus");
+      leakBox.className = "leak-box";
+      leakStatus.textContent = "Querying Have I Been Pwned range API...";
+
+      let breachCount = 0;
+      let finalVerdict = analysis.verdict;
+
+      try {
+        const resp = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+          headers: { "Add-Padding": "true" }
+        });
+        if (!resp.ok) throw new Error("API status " + resp.status);
+        const text = await resp.text();
+        for (const line of text.split("\n")) {
+          const [hSuffix, countStr] = line.trim().split(":");
+          if (hSuffix === suffix) {
+            breachCount = parseInt(countStr, 10) || 1;
+            break;
+          }
+        }
+
+        if (breachCount > 0) {
+          leakBox.classList.add("pwned");
+          leakStatus.innerHTML = `<strong style="color: var(--accent-rose);">Compromised!</strong> Seen <strong>${breachCount.toLocaleString()}</strong> times in known breaches. Rotate immediately.`;
+          finalVerdict = "Compromised";
+        } else {
+          leakBox.classList.add("safe");
+          leakStatus.innerHTML = `<strong style="color: var(--accent-emerald);">Clean in Breach Index.</strong> Zero matches found for this password hash.`;
+        }
+      } catch {
+        breachCount = -1;
+        leakStatus.innerHTML = `<strong style="color: var(--accent-amber);">Offline / Network Blocked.</strong> Local entropy audit saved; external breach lookup unavailable.`;
+      }
+
+      const list = loadAudit();
+      list.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        masked: maskPassword(pw),
+        length: pw.length,
+        entropy: analysis.entropy,
+        breachCount,
+        verdict: finalVerdict,
+        timestamp: new Date().toLocaleString()
+      });
+      saveAudit(list);
+      showToast("Audit entry recorded.");
+    }
+
+    function updateLengthLabel() {
+      const v = document.getElementById("lenRange").value;
+      document.getElementById("lenVal").textContent = `${v} chars`;
+    }
+
+    function generatePassword() {
+      const len = parseInt(document.getElementById("lenRange").value, 10) || 18;
+      let pool = "";
+      if (document.getElementById("optUpper").checked) pool += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      if (document.getElementById("optLower").checked) pool += "abcdefghijklmnopqrstuvwxyz";
+      if (document.getElementById("optDigits").checked) pool += "0123456789";
+      if (document.getElementById("optSymbols").checked) pool += "!@#$%^&*()-_=+[]{};:,.<>?";
+
+      if (!pool) {
+        showToast("Select at least one character set.");
+        return;
+      }
+
+      const arr = new Uint32Array(len);
+      crypto.getRandomValues(arr);
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        out += pool[arr[i] % pool.length];
+      }
+      document.getElementById("genOutput").textContent = out;
+      return out;
+    }
+
+    function copyGenerated() {
+      const text = document.getElementById("genOutput").textContent;
+      if (!text || text.startsWith("Click Generate")) return;
+      navigator.clipboard?.writeText(text);
+      showToast("Generated key copied to clipboard.");
+    }
+
+    function useGeneratedInAnalyzer() {
+      const pw = generatePassword();
+      if (!pw) return;
+      document.getElementById("pwInput").value = pw;
+      updateLiveAnalyzer();
+      runLeakCheckAndSave();
+    }
+
+    function renderAuditLog() {
+      const query = (document.getElementById("searchLog").value || "").toLowerCase().trim();
+      const tbody = document.getElementById("auditBody");
+      const items = loadAudit().filter(
+        (item) =>
+          !query ||
+          item.masked.toLowerCase().includes(query) ||
+          item.verdict.toLowerCase().includes(query)
+      );
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No audit records match your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items
+        .map((item) => {
+          const badge =
+            item.verdict === "Compromised" || item.verdict === "Weak"
+              ? "badge-rose"
+              : item.verdict === "Elite Strong"
+              ? "badge-emerald"
+              : "badge-amber";
+          const hitsText =
+            item.breachCount > 0
+              ? `<span style="color:var(--accent-rose);font-weight:700;">${item.breachCount.toLocaleString()}</span>`
+              : item.breachCount === 0
+              ? `<span style="color:var(--accent-emerald);">0</span>`
+              : `<span style="color:var(--text-muted);">N/A</span>`;
+
+          return `
+            <tr>
+              <td class="mono-input">${item.masked}</td>
+              <td>${item.length}</td>
+              <td>${Number(item.entropy).toFixed(2)} bits</td>
+              <td>${hitsText}</td>
+              <td><span class="badge ${badge}">${item.verdict}</span></td>
+              <td style="color:var(--text-secondary);font-size:0.82rem;">${item.timestamp}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function exportAuditJson() {
+      const data = JSON.stringify(loadAudit(), null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "passforge-audit-log.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Audit log exported as JSON.");
+    }
+
+    function clearAuditLog() {
+      localStorage.removeItem(STORAGE_KEY);
+      refreshStats();
+      renderAuditLog();
+      showToast("Audit log cleared.");
+    }
+
+    document.getElementById("pwInput").addEventListener("input", updateLiveAnalyzer);
+    updateLengthLabel();
+    updateLiveAnalyzer();
+    generatePassword();
+    refreshStats();
+  </script>
+</body>
+</html>
